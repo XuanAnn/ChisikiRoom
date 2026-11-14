@@ -591,7 +591,7 @@ export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => 
               )}
             </span>
             <div>
-              <strong>{heading}</strong>
+              <strong title={heading}>{heading}</strong>
               <small>{subtitle}</small>
             </div>
           </div>
@@ -629,6 +629,7 @@ export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => 
             <Tooltip title="Làm mới dữ liệu">
               <Button
                 type="text"
+                aria-label="Làm mới dữ liệu"
                 icon={<ReloadOutlined />}
                 onClick={() =>
                   act(async () => {

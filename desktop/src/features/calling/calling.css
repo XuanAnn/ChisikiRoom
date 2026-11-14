@@ -11,6 +11,18 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.call-window header > div {
+  min-inline-size: 0;
+  flex: 1 1 220px;
+}
+.call-window header h2 {
+  overflow-wrap: anywhere;
+}
+.call-window header > .ant-btn {
+  flex-shrink: 0;
 }
 .call-grid {
   position: relative;

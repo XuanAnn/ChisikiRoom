@@ -103,7 +103,7 @@ test('chat actions sync quotes and tombstones; drafts and read state survive res
       .fill('Nội dung đã sửa');
     await first.main.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
     await expect(second.main.locator('.message-quote span')).toHaveText('Nội dung đã sửa');
-    await second.main.getByRole('button', { name: 'reload', exact: true }).click();
+    await second.main.getByRole('button', { name: 'Làm mới dữ liệu', exact: true }).click();
     await expect(second.main.locator('.message-quote span')).toHaveText('Nội dung đã sửa');
     await own.getByRole('button', { name: 'Thao tác tin nhắn', exact: true }).click();
     await first.main.getByRole('menuitem', { name: 'Xóa tin nhắn', exact: true }).click();

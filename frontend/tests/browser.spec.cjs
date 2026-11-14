@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const http = require('node:http');
+const path = require('node:path');
 const { WebSocketServer } = require('ws');
 
 const user = {
@@ -162,6 +163,44 @@ test.afterAll(async () => {
   }
   await new Promise((resolve) => sockets.close(resolve));
   await new Promise((resolve) => server.close(resolve));
+});
+
+test('workspace controls remain reachable in compact windows', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('test-password');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.locator('.chat-workspace')).toBeVisible();
+  await page
+    .getByRole('button', { name: /Nhóm kiểm thử web/ })
+    .first()
+    .click();
+  for (const [width, height] of [
+    [1366, 768],
+    [1093, 614],
+    [900, 650],
+    [720, 520],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: path.resolve(__dirname, `../../.runtime/ui-chat-${width}.png`) });
+    const bounds = await page.locator('.workspace-header').evaluate((element) => ({
+      available: element.clientWidth,
+      content: element.scrollWidth,
+    }));
+    expect(bounds.content).toBeLessThanOrEqual(bounds.available + 1);
+    await expect(
+      page.getByRole('button', { name: /Gọi video|Tham gia cuộc gọi/ }),
+    ).toBeInViewport();
+    await expect(page.locator('.composer')).toBeInViewport();
+    for (const name of ['Danh sách chat bạn bè', 'Danh sách chat nhóm']) {
+      const list = page.getByRole('region', { name, exact: true });
+      expect(await list.evaluate((element) => element.clientHeight)).toBeGreaterThanOrEqual(40);
+    }
+  }
+  await page.getByRole('button', { name: 'Thông tin phòng', exact: true }).click();
+  await expect(page.locator('.room-context')).toBeVisible();
+  await page.screenshot({ path: path.resolve(__dirname, '../../.runtime/ui-context-720.png') });
 });
 
 test('document refresh ignores late responses and reports download failures', async ({ page }) => {

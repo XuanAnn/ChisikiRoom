@@ -1320,6 +1320,40 @@
   }
 }
 
+@media (max-height: 650px) {
+  .chat-workspace .split-chat-sidebar {
+    padding-top: 12px;
+  }
+  .split-chat-sidebar > h2 {
+    margin-bottom: 8px;
+  }
+  .split-chat-sidebar > .workspace {
+    display: none;
+  }
+  .split-chat-sidebar > .sidebar-link {
+    min-height: 32px;
+    padding-block: 6px;
+  }
+  .sidebar-search.ant-input-affix-wrapper {
+    margin-top: 8px;
+  }
+  .sidebar-chat-sections {
+    margin-top: 8px;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .group-chat-section {
+    padding-top: 4px;
+  }
+  .sidebar-section-heading {
+    margin-bottom: 2px;
+  }
+  .split-chat-sidebar > .chat-sidebar-footer {
+    min-height: 60px;
+    padding-block: 8px;
+  }
+}
+
 .group-invitation {
   padding: 18px;
   margin: 16px 0;

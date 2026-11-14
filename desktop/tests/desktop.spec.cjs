@@ -122,7 +122,7 @@ test('Electron chat, separate quiz editor and two-peer battle media', async () =
     await editor.getByRole('button', { name: /Lưu bộ câu hỏi$/ }).click();
     await expect(editor.getByText('Đã lưu', { exact: true })).toBeVisible();
     await editor.screenshot({ path: path.resolve(__dirname, '../../.runtime/quiz-preview.png') });
-    await pageA.getByRole('button', { name: 'reload', exact: true }).click();
+    await pageA.getByRole('button', { name: 'Làm mới dữ liệu', exact: true }).click();
     await expect(pageA.getByRole('button', { name: /Khoa học UI/ })).toBeVisible();
     await pageA.getByPlaceholder('Tìm bộ câu hỏi…').fill('khong co');
     await expect(pageA.locator('.quiz-card')).toHaveCount(0);
@@ -213,6 +213,15 @@ test('Electron chat, separate quiz editor and two-peer battle media', async () =
     await battleA.screenshot({
       path: path.resolve(__dirname, '../../.runtime/battle-preview.png'),
     });
+    await appA.evaluate(({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find((item) =>
+        item.webContents.getURL().includes('#battle/'),
+      );
+      window.setMinimumSize(720, 520);
+      window.setContentSize(720, 520);
+    });
+    await expect(battleA.getByRole('heading', { name: '1 + 1 bằng mấy?' })).toBeVisible();
+    await battleA.screenshot({ path: path.resolve(__dirname, '../../.runtime/ui-battle-720.png') });
     await expect(battleB.getByText('KẾT QUẢ TRẬN ĐẤU')).toBeVisible();
   } catch (error) {
     let i = 0;

@@ -4,12 +4,19 @@
   flex-direction: column;
 }
 .battle-window > header {
-  height: 95px;
+  min-height: 95px;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 12px;
   flex-shrink: 0;
+}
+.battle-window > header > div {
+  min-inline-size: 0;
 }
 .battle-window header h2 {
   font-size: 20px;
   margin: 6px 0;
+  overflow-wrap: anywhere;
 }
 .battle-window > .ant-alert {
   margin: 8px 20px;

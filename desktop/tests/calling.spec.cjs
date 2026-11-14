@@ -174,6 +174,15 @@ test('friend call invitation and three-person group P2P outside Battle', async (
     await callA.screenshot({
       path: path.resolve(__dirname, '../../.runtime/direct-call-preview.png'),
     });
+    await apps[0].evaluate(({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find((item) =>
+        item.webContents.getURL().includes('#call/'),
+      );
+      window.setMinimumSize(720, 520);
+      window.setContentSize(720, 520);
+    });
+    await expect(callA.getByRole('button', { name: 'Rời cuộc gọi', exact: true })).toBeInViewport();
+    await callA.screenshot({ path: path.resolve(__dirname, '../../.runtime/ui-call-720.png') });
 
     await callB.getByRole('button', { name: 'Tắt camera', exact: true }).click();
     await expect(callB.getByRole('button', { name: 'Bật camera', exact: true })).toBeVisible();
