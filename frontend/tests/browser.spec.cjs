@@ -164,6 +164,64 @@ test.afterAll(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
+test('document refresh ignores late responses and reports download failures', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  let releaseFirst;
+  let requestCount = 0;
+  let holdNext = false;
+  const firstResponse = new Promise((resolve) => {
+    releaseFirst = resolve;
+  });
+  const file = (filename) => ({
+    id: documentId,
+    filename,
+    sizeBytes: 8,
+    createdAt: new Date().toISOString(),
+  });
+  await page.route('**/api/documents?*', async (route) => {
+    requestCount += 1;
+    const first = holdNext;
+    holdNext = false;
+    if (first) {
+      await firstResponse;
+    }
+    await route.fulfill({ json: [file(first ? 'old-note.txt' : 'latest-note.txt')] });
+  });
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('test-password');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await expect(page.locator('.chat-workspace')).toBeVisible();
+  await page.getByRole('tab', { name: 'Tài liệu', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Tải latest-note.txt', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('Chưa có tài liệu', { exact: true })).toHaveCount(0);
+  await expect.poll(() => subscriptions.size).toBe(1);
+  const initialCount = requestCount;
+  holdNext = true;
+  publish({ type: 'DOCUMENT_CREATED', data: { roomId } });
+  await expect.poll(() => requestCount).toBe(initialCount + 1);
+  publish({ type: 'DOCUMENT_CREATED', data: { roomId } });
+  await expect.poll(() => requestCount).toBe(initialCount + 2);
+  await expect(
+    page.getByRole('button', { name: 'Tải latest-note.txt', exact: true }),
+  ).toBeVisible();
+  const lateResponse = page.waitForResponse((response) =>
+    response.url().includes('/api/documents?'),
+  );
+  releaseFirst();
+  await lateResponse;
+  await expect(page.getByRole('button', { name: 'Tải old-note.txt', exact: true })).toHaveCount(0);
+  await page.evaluate(() => {
+    window.chisiki.downloadDocument = async () => {
+      throw new Error('Download unavailable');
+    };
+  });
+  await page.getByRole('button', { name: 'Tải latest-note.txt', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Download unavailable');
+});
+
 test('health diagnostics distinguish HTTP failures, HTML and cross-origin network failures', async ({
   page,
 }) => {

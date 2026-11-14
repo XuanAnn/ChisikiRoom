@@ -30,11 +30,15 @@ export function MessageSearchPanel({
 
   async function search(append = false) {
     const phrase = append ? submitted.current : query.trim();
+    const requestGeneration = ++generation.current;
     if (phrase.length < 2) {
+      setBusy(false);
+      setResults([]);
+      setMore(false);
+      setSearched(false);
       setError('Nhập ít nhất 2 ký tự.');
       return;
     }
-    const requestGeneration = ++generation.current;
     setBusy(true);
     setError('');
     try {
@@ -65,6 +69,7 @@ export function MessageSearchPanel({
     <Drawer title="Tìm tin nhắn" open={open} onClose={onClose} width={420}>
       <p className="muted">Tìm trong toàn bộ lịch sử · {room.name}</p>
       <Input.Search
+        aria-label="Nội dung tìm tin nhắn"
         autoFocus
         placeholder="Nhập nội dung cần tìm…"
         value={query}
@@ -72,7 +77,11 @@ export function MessageSearchPanel({
         onChange={(event) => setQuery(event.target.value)}
         onSearch={() => search()}
         loading={busy}
-        enterButton={<SearchOutlined />}
+        enterButton={
+          <span aria-label="Tìm tin nhắn">
+            <SearchOutlined />
+          </span>
+        }
       />
       {error && <Alert type="error" message={error} style={{ marginTop: 16 }} />}
       <div className="search-results">

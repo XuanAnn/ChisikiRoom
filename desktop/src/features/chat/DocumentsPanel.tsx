@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Empty, Input, Modal, Tooltip } from 'antd';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Button, Empty, Input, Modal, Spin, Tooltip } from 'antd';
 import {
   DownloadOutlined,
   FileOutlined,
@@ -15,17 +15,38 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
   const [files, setFiles] = useState<Document[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const load = useCallback(
-    async () => setFiles(await request<Document[]>('documents', { roomId })),
-    [roomId],
-  );
+  const [loading, setLoading] = useState(true);
+  const generation = useRef(0);
+  const load = useCallback(async () => {
+    const currentGeneration = ++generation.current;
+    setLoading(true);
+    try {
+      const nextFiles = await request<Document[]>('documents', { roomId });
+      if (currentGeneration === generation.current) {
+        setFiles(nextFiles);
+        setError('');
+      }
+    } catch (failure) {
+      if (currentGeneration === generation.current) {
+        setError(errorMessage(failure));
+      }
+    } finally {
+      if (currentGeneration === generation.current) {
+        setLoading(false);
+      }
+    }
+  }, [roomId]);
   useEffect(() => {
     load().catch((e) => setError(errorMessage(e)));
-    return window.chisiki?.onEvent((e) => {
+    const unsubscribe = window.chisiki?.onEvent((e) => {
       if (e.type === 'DOCUMENT_CREATED' && e.data.roomId === roomId) {
         load().catch(() => {});
       }
     });
+    return () => {
+      generation.current += 1;
+      unsubscribe?.();
+    };
   }, [load, roomId]);
   async function upload() {
     setBusy(true);
@@ -44,9 +65,13 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
   }
   async function download(file: Document) {
     setError('');
-    const result = await window.chisiki?.downloadDocument(file.id, file.filename);
-    if (result?.error) {
-      setError(result.error);
+    try {
+      const result = await window.chisiki?.downloadDocument(file.id, file.filename);
+      if (result?.error) {
+        setError(result.error);
+      }
+    } catch (failure) {
+      setError(errorMessage(failure));
     }
   }
   if (inline) {
@@ -54,6 +79,7 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
     return (
       <div className="inline-documents">
         <Input
+          aria-label="Tìm tài liệu"
           placeholder="Tìm tài liệu…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -64,6 +90,11 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
         </Button>
         {error && <Alert type="error" message={error} />}
         <div className="document-list">
+          {loading && (
+            <Spin tip="Đang tải tài liệu…">
+              <div />
+            </Spin>
+          )}
           {visibleFiles.map((file) => (
             <div className="document-row" key={file.id}>
               <FileOutlined />
@@ -81,7 +112,7 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
               </Tooltip>
             </div>
           ))}
-          {!visibleFiles.length && (
+          {!loading && !error && !visibleFiles.length && (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description={query ? 'Không tìm thấy tài liệu' : 'Chưa có tài liệu'}
@@ -128,7 +159,12 @@ export function DocumentsPanel({ roomId, inline = false }: { roomId: string; inl
                 {f.filename}
                 <small>{(f.sizeBytes / 1024).toFixed(1)} KB</small>
               </span>
-              <Button type="text" icon={<DownloadOutlined />} onClick={() => download(f)} />
+              <Button
+                aria-label={`Tải ${f.filename}`}
+                type="text"
+                icon={<DownloadOutlined />}
+                onClick={() => download(f)}
+              />
             </div>
           ))}
         </div>

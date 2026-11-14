@@ -80,7 +80,7 @@ export function RoomContextPanel(props: Props) {
           {
             key: 'files',
             label: 'Tài liệu',
-            children: <DocumentsPanel roomId={props.room.id} inline />,
+            children: <DocumentsPanel key={props.room.id} roomId={props.room.id} inline />,
           },
         ]}
       />
