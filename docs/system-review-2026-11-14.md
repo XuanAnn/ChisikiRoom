@@ -22,7 +22,9 @@
 
 ## Giới hạn và việc cần kiểm tra tiếp
 
-Docker Engine chưa chạy trên máy kiểm tra. Backend tích hợp và Electron sử dụng H2 in-memory ở cổng 18080, chế độ tương thích PostgreSQL; không sử dụng database thật. Các dòng PASS có chữ “PostgreSQL” trong script tích hợp là nhãn có sẵn, không phải bằng chứng đã chạy PostgreSQL. Cần chạy lại trên PostgreSQL thực để xác minh đặc tính khóa và truy vấn của hệ quản trị này.
+Lượt đầu dùng H2 in-memory. Sau khi Docker Engine được bật, đã kiểm tra lại với PostgreSQL 17.11 trong container `chisikiroom-audit-postgres`, database thử nghiệm `chisikiroom_audit` dùng tmpfs và cổng loopback 15433. Backend thử nghiệm chạy cổng 18081; `VERIFY_API_URL` trỏ trực tiếp tới backend này. Không sử dụng volume hoặc database của người dùng.
+
+PostgreSQL thực áp dụng thành công Flyway đến V17, không có migration thất bại. Script tích hợp đã qua các tình huống STOMP có xác thực, quyền phòng/file, mở chat đồng thời, cạnh tranh chỗ cuối cuộc gọi/trận, draft đồng thời, phân xử đáp án, ledger điểm và outbox. Bộ Electron E2E cũng được chạy lại trên backend PostgreSQL này. Môi trường thử nghiệm được dừng sau khi kiểm tra.
 
 Media trong Electron dùng thiết bị giả. Chưa đánh giá camera/mic thật, chất lượng Internet, NAT/TURN nhiều mạng, tải lớn, AWS hoặc bản EXE phát hành. Web E2E dùng backend mock. Các kiểm tra tự động không chứng minh toàn bộ hệ thống không còn lỗi.
 
