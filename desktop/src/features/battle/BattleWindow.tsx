@@ -91,11 +91,6 @@ export function BattleWindow({ id }: { id: string }) {
     };
   }, [id]);
   useEffect(() => {
-    if (!media.camera) {
-      setReady(false);
-    }
-  }, [media.camera]);
-  useEffect(() => {
     if (user && !revoked) {
       request<Battle>('heartbeat', { id, camera: media.camera, ready })
         .then(accept)
@@ -132,7 +127,7 @@ export function BattleWindow({ id }: { id: string }) {
   function renderPlayerVideo(player: Battle['players'][number]) {
     const isLocalPlayer = player.id === user?.id;
     const cameraEnabled = isLocalPlayer ? media.camera : player.camera;
-    let cameraLabel = 'Chờ camera';
+    let cameraLabel = 'Camera tắt';
     if (player.ready) {
       cameraLabel = 'Sẵn sàng';
     } else if (cameraEnabled) {
@@ -199,6 +194,7 @@ export function BattleWindow({ id }: { id: string }) {
             >
               {media.camera ? 'Đổi / mở lại camera' : 'Bật camera'}
             </Button>
+            {media.camera && <Button onClick={media.disableCamera}>Tắt camera</Button>}
             <Button
               disabled={!media.camera}
               icon={media.mic ? <AudioOutlined /> : <AudioMutedOutlined />}
@@ -214,23 +210,19 @@ export function BattleWindow({ id }: { id: string }) {
               <h1>Sẵn sàng thử sức?</h1>
               <p className="muted">
                 {ranked
-                  ? 'Bật camera và đánh dấu sẵn sàng. Trận tự bắt đầu khi cả hai sẵn sàng.'
-                  : 'Bật camera, đánh dấu sẵn sàng và chờ chủ trận bắt đầu.'}
+                  ? 'Đánh dấu sẵn sàng. Trận tự bắt đầu khi cả hai sẵn sàng; camera tùy chọn.'
+                  : 'Đánh dấu sẵn sàng và chờ chủ trận bắt đầu. Camera tùy chọn.'}
                 <br />
                 15 giây/câu · Đúng đầu tiên +10 · Đối thủ −5 · Một lượt trả lời
               </p>
               <Space>
-                <Button
-                  type={ready ? 'default' : 'primary'}
-                  disabled={!media.camera}
-                  onClick={() => setReady(!ready)}
-                >
+                <Button type={ready ? 'default' : 'primary'} onClick={() => setReady(!ready)}>
                   {ready ? 'Hủy sẵn sàng' : 'Tôi đã sẵn sàng'}
                 </Button>
                 {!ranked && battle.ownerId === user?.id && (
                   <Button
                     type="primary"
-                    disabled={active.length < 2 || active.some((p) => !p.ready || !p.camera)}
+                    disabled={active.length < 2 || active.some((p) => !p.ready)}
                     loading={busy}
                     onClick={() => act('startBattle')}
                   >
@@ -285,7 +277,6 @@ export function BattleWindow({ id }: { id: string }) {
                       round.status !== 'OPEN' ||
                       remaining === 0 ||
                       round.answered ||
-                      !media.camera ||
                       my?.status !== 'ACTIVE' ||
                       busy
                     }
@@ -339,8 +330,7 @@ export function BattleWindow({ id }: { id: string }) {
             </div>
           ))}
           <p className="muted">
-            Camera bắt buộc. Khi mất camera hoặc kết nối, bạn có 30 giây để khôi phục trước khi bị
-            tính bỏ cuộc.
+            Camera tùy chọn. Khi mất kết nối, bạn có 30 giây để khôi phục trước khi bị tính bỏ cuộc.
           </p>
         </section>
       </div>

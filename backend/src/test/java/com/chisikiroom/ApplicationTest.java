@@ -1585,8 +1585,8 @@ class ApplicationTest {
         );
         var battle = battles.create(UUID.fromString(room), quiz, UUID.fromString(a.id()));
         battles.join(battle.id(), UUID.fromString(b.id()));
-        battles.heartbeat(battle.id(), UUID.fromString(a.id()), true, true);
-        battles.heartbeat(battle.id(), UUID.fromString(b.id()), true, true);
+        battles.heartbeat(battle.id(), UUID.fromString(a.id()), false, true);
+        battles.heartbeat(battle.id(), UUID.fromString(b.id()), false, true);
         battles.start(battle.id(), UUID.fromString(a.id()));
         return new Match(a, b, battle.id(), quiz);
     }
@@ -1704,16 +1704,49 @@ class ApplicationTest {
     }
 
     @Test
-    void cameraLossBlocksAnswersAndForfeitsAfterGrace() throws Exception {
+    void cameraOffAllowsAnswersAndDoesNotForfeitConnectedPlayers() throws Exception {
+        var m = match();
+        UUID a = UUID.fromString(m.a().id());
+        UUID b = UUID.fromString(m.b().id());
+        battles.heartbeat(m.id(), a, true, true);
+        battles.heartbeat(m.id(), a, false, true);
+        var snapshot = battles.snapshot(m.id(), a);
+        assertTrue(
+            snapshot
+                .players()
+                .stream()
+                .filter(p -> p.id().equals(a))
+                .findFirst()
+                .orElseThrow()
+                .ready()
+        );
+        battles.answer(m.id(), a, snapshot.round().id(), 0, UUID.randomUUID());
+        for (int i = 0; i < 4; i++) {
+            clock.advance(9);
+            battles.heartbeat(m.id(), a, false, true);
+            battles.heartbeat(m.id(), b, false, true);
+        }
+        assertTrue(
+            battles
+                .snapshot(m.id(), a)
+                .players()
+                .stream()
+                .allMatch(p -> p.status().equals("ACTIVE"))
+        );
+    }
+
+    @Test
+    void connectionLossBlocksAnswersAndForfeitsAfterGrace() throws Exception {
         var m = match();
         UUID a = UUID.fromString(m.a().id());
         UUID b = UUID.fromString(m.b().id());
         var r = battles.snapshot(m.id(), a).round();
         battles.heartbeat(m.id(), a, false, false);
+        clock.advance(11);
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
             battles.answer(m.id(), a, r.id(), 0, UUID.randomUUID())
         );
-        clock.advance(20);
+        clock.advance(9);
         battles.heartbeat(m.id(), b, true, true);
         clock.advance(11);
         battles.heartbeat(m.id(), b, true, true);

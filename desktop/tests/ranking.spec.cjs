@@ -52,7 +52,7 @@ async function close(app) {
     .catch(() => {});
   await app.close().catch(() => {});
 }
-test('global ranking pairs two users, starts with camera consent and records forfeit', async () => {
+test('global ranking starts without camera and records forfeit', async () => {
   const password = randomUUID();
   const a = await account(password, 'Rank A');
   const b = await account(password, 'Rank B');
@@ -69,7 +69,6 @@ test('global ranking pairs two users, starts with camera consent and records for
     await sessions[1].main.getByRole('button', { name: 'Tìm trận xếp hạng', exact: true }).click();
     const battles = await Promise.all(windows);
     for (const battle of battles) {
-      await battle.getByRole('button', { name: /Bật camera$/ }).click();
       await expect(
         battle.getByRole('button', { name: 'Tôi đã sẵn sàng', exact: true }),
       ).toBeEnabled();

@@ -263,7 +263,6 @@ public class BattleService {
                     player ->
                         player.status.equals("ACTIVE") &&
                         player.ready &&
-                        player.camera &&
                         !player.lastSeen.isBefore(now().minusSeconds(10))
                 );
         if (allReady) {
@@ -346,23 +345,15 @@ public class BattleService {
             throw error("Bạn đã rời hoặc bỏ cuộc");
         }
         var expired = now().minusSeconds(BattleRules.RECOVERY_SECONDS);
-        if (
-            battleEntity.status.equals("IN_PROGRESS") &&
-            (!player.lastSeen.isAfter(expired) ||
-                (player.unavailableSince != null && !player.unavailableSince.isAfter(expired)))
-        ) {
+        if (battleEntity.status.equals("IN_PROGRESS") && !player.lastSeen.isAfter(expired)) {
             tickLocked(battleEntity);
             return snapshot(id, user);
         }
-        boolean changed = player.camera != camera || player.ready != (ready && camera);
+        boolean changed = player.camera != camera || player.ready != ready;
         player.camera = camera;
-        player.ready = ready && camera;
+        player.ready = ready;
         player.lastSeen = now();
-        player.unavailableSince = camera
-            ? null
-            : player.unavailableSince == null
-              ? now()
-              : player.unavailableSince;
+        player.unavailableSince = null;
         if (battleEntity.status.equals("IN_PROGRESS")) {
             tickLocked(battleEntity);
         }
@@ -392,13 +383,10 @@ public class BattleService {
             active
                 .stream()
                 .anyMatch(
-                    player ->
-                        !player.ready ||
-                        !player.camera ||
-                        player.lastSeen.isBefore(now().minusSeconds(10))
+                    player -> !player.ready || player.lastSeen.isBefore(now().minusSeconds(10))
                 )
         ) {
-            throw error("Cần ít nhất 2 người, tất cả bật camera và sẵn sàng");
+            throw error("Cần ít nhất 2 người, tất cả đang kết nối và sẵn sàng");
         }
         List<QuizService.Question> questions;
         if (battleEntity.rankedLevel != null) {
@@ -449,10 +437,9 @@ public class BattleService {
         if (
             !battleEntity.status.equals("IN_PROGRESS") ||
             !player.status.equals("ACTIVE") ||
-            !player.camera ||
             player.lastSeen.isBefore(now().minusSeconds(10))
         ) {
-            throw error("Không thể trả lời: kiểm tra trạng thái và camera");
+            throw error("Không thể trả lời: kiểm tra trạng thái và kết nối");
         }
         var roundEntity = round(id, battleEntity.roundNo);
         if (
@@ -602,12 +589,7 @@ public class BattleService {
                 ) {
                     player.unavailableSince = player.lastSeen;
                 }
-                if (
-                    player.unavailableSince != null &&
-                    !player.unavailableSince.isAfter(
-                        now().minusSeconds(BattleRules.RECOVERY_SECONDS)
-                    )
-                ) {
+                if (!player.lastSeen.isAfter(now().minusSeconds(BattleRules.RECOVERY_SECONDS))) {
                     player.status = "FORFEITED";
                     player.ready = false;
                     player.camera = false;

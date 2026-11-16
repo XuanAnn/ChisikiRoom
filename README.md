@@ -28,7 +28,7 @@ ChisikiRoom là không gian để người dùng lập nhóm học, trao đổi 
 | Battle      | Tối đa 4 người, 15 giây/câu; transaction và khóa bản ghi phân xử đáp án đồng thời                   |
 | Ranking     | N5/N4, ghép trận 1–1, Glicko-2, 5 trận phân hạng và mùa 8 tuần; luyện tập không cộng rating         |
 
-Battle yêu cầu camera: đúng đầu tiên +10 điểm, mỗi đối thủ −5 điểm, cho phép điểm âm. Mất camera/kết nối có 30 giây khôi phục trước khi tính bỏ cuộc. Gọi thông thường không bắt buộc bật camera/mic.
+Battle cho phép camera tùy chọn, kể cả trận xếp hạng: đúng đầu tiên +10 điểm, mỗi đối thủ −5 điểm, cho phép điểm âm. Người chơi phải sẵn sàng và giữ kết nối; mất kết nối có 30 giây khôi phục trước khi tính bỏ cuộc. Tắt camera không làm mất trạng thái sẵn sàng hoặc quyền trả lời. Gọi thông thường không bắt buộc bật camera/mic.
 
 Phím tắt: **Ctrl+K** tìm bạn bè/nhóm; **Ctrl+F** tìm tin nhắn trong phòng đang mở.
 

@@ -180,7 +180,7 @@ async function eventually(check) {
   await api(`/api/battles/${battle.id}/start`, a.token, {}, 'POST', 409);
   const fourth = seats.find((s) => s.response.status === 200).player;
   for (const player of [a, b, c, fourth]) {
-    await api(`/api/battles/${battle.id}/heartbeat`, player.token, { camera: true, ready: true });
+    await api(`/api/battles/${battle.id}/heartbeat`, player.token, { camera: false, ready: true });
   }
   const started = await api(`/api/battles/${battle.id}/start`, a.token, {});
   assert.equal(started.round.correctIndex, null);
@@ -334,7 +334,7 @@ async function eventually(check) {
   await api('/api/auth/logout', outsider.token, {}, 'POST', 204);
   await api('/api/auth/me', outsider.token, undefined, 'GET', 401);
   console.log(
-    'PASS PostgreSQL row locks: exactly one final seat, one correct winner, score ledger and transactional outbox; camera start gate and signaling authorization.',
+    'PASS PostgreSQL row locks: exactly one final seat, one correct winner, score ledger and transactional outbox; optional camera, readiness gate and signaling authorization.',
   );
 })()
   .catch((error) => {

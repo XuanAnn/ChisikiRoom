@@ -154,7 +154,7 @@ export function RankingPanel() {
                   ? `Đang tìm đối thủ ${queue?.level}…`
                   : `Sẵn sàng đấu ${level}?`}
             </h3>
-            <p>1–1 · 10 câu ngẫu nhiên · 15 giây/câu · Camera bắt buộc</p>
+            <p>1–1 · 10 câu ngẫu nhiên · 15 giây/câu · Camera tùy chọn</p>
           </div>
           <Space>
             {active ? (
@@ -181,9 +181,9 @@ export function RankingPanel() {
           </Space>
         </div>
         <p className="muted">
-          Giữ trang này mở khi tìm trận. Sau khi ghép, có 60 giây để cả hai bật camera và sẵn sàng;
-          trận chưa bắt đầu bị hủy sẽ không tính hạng. Rời trận đang chạy tính thua. Hệ thống hạn
-          chế gặp lại cùng người trong 5 phút và tối đa 3 trận/cặp trong 24 giờ.
+          Giữ trang này mở khi tìm trận. Sau khi ghép, có 60 giây để cả hai sẵn sàng; trận chưa bắt
+          đầu bị hủy sẽ không tính hạng. Rời trận đang chạy tính thua. Hệ thống hạn chế gặp lại cùng
+          người trong 5 phút và tối đa 3 trận/cặp trong 24 giờ.
         </p>
       </section>
       <section>

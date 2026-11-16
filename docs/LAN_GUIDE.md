@@ -44,7 +44,7 @@ Với bản mã nguồn, có thể nhấp đúp `Start-Desktop.cmd` để build 
 5. Tải tài liệu lên phòng và tải xuống từ máy B. Giới hạn 20 MB/file; PDF, DOCX, PPTX, TXT UTF-8, PNG, JPEG. Ảnh/tài liệu hiện được chia sẻ trong mục Tài liệu, chưa có trình xem inline trong tin nhắn.
 6. Mở Bộ câu hỏi → Tạo bộ câu hỏi. Quiz Editor là cửa sổ riêng. Thêm câu, nhập phương án và đánh dấu đáp án đúng, lưu. Đóng khi chưa lưu phải có cảnh báo. Mỗi bộ tối đa 100 câu; mỗi câu 2–6 phương án qua API, giao diện hiện tạo 4 phương án.
 7. Trong phòng, tạo Battle từ bộ câu hỏi của bạn. Máy B bấm thẻ Battle để mở cửa sổ riêng; bấm lần nữa phải focus cửa sổ cũ.
-8. Bật camera ở cả hai máy. Khi Windows hỏi quyền thiết bị, người dùng tự cấp quyền. Nếu quyền bị từ chối, không được đánh dấu sẵn sàng. Mic mặc định tắt, có thể bật riêng.
+8. Camera trong Battle là tùy chọn. Cả hai máy có thể đánh dấu sẵn sàng khi chưa bật camera. Nếu bật camera, người dùng tự cấp quyền thiết bị khi Windows hỏi; từ chối quyền vẫn có thể thi đấu. Mic mặc định tắt.
 9. Đánh dấu sẵn sàng. Chủ trận bấm bắt đầu khi có ít nhất 2 người và tất cả camera/sẵn sàng hợp lệ. Tối đa 4 người.
 10. Người đúng đầu tiên được +10; các đối thủ đang tham gia bị −5; cho phép điểm âm. Mỗi người một đáp án/câu. Hết 15 giây không ai đúng thì điểm giữ nguyên. Kết quả hiển thị 2 giây, server chuyển câu. Đồng điểm cùng hạng.
 11. Thử rút camera hoặc ngắt mạng: người đó không được trả lời; sau 30 giây tính từ lúc camera mất hoặc lần heartbeat cuối mà chưa khôi phục thì bỏ cuộc. Trận tiếp tục nếu còn ít nhất 2 người; khi ít hơn thì kết thúc và giữ điểm hiện tại.
