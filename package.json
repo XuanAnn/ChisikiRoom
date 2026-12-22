@@ -8,6 +8,8 @@
     "postinstall": "npm --prefix desktop install && npm --prefix frontend install",
     "db": "node scripts/run.cjs db",
     "backend": "node scripts/run.cjs backend",
+    "server": "node scripts/run.cjs server",
+    "package:server": "mvn -f backend/pom.xml package -DskipTests && npm --prefix desktop run package:server",
     "build": "npm --prefix desktop run build",
     "desktop": "node scripts/run.cjs desktop",
     "start": "npm run desktop",

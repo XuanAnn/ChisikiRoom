@@ -100,6 +100,9 @@ if (action === 'db' || action === 'backend') {
       .then(startBackend)
       .catch((error) => fail(error.message));
   }
+} else if (action === 'server') {
+  delete process.env.ELECTRON_RUN_AS_NODE;
+  run('npm', ['run', 'server'], path.join(root, 'desktop'));
 } else if (action === 'desktop') {
   if (
     !fs.existsSync(path.join(root, 'desktop/dist/index.html')) &&

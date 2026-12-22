@@ -43,6 +43,15 @@ Không đặt khóa trong cấu hình desktop hoặc mã JavaScript. Chưa cấu
 
 # Client đang kết nối
 
+## Ứng dụng server độc lập
+
+- Chạy từ mã nguồn: build backend bằng Maven rồi chạy `npm run server`. Electron tự khởi động Java backend và hiển thị giám sát.
+- Đóng gói Windows: `npm run package:server`. File portable nằm trong `release/server/ChisikiRoom-Server-0.9.0-Windows-x64.exe`.
+- Máy chạy cần Java 21 trở lên và PostgreSQL đang hoạt động. App không tự cài Java hoặc khởi động Docker.
+- Đặt `.env` cạnh file exe với thông tin database. Nếu chưa có, app tạo file mẫu và thông báo để nhập cấu hình trước khi mở lại. Không gửi file `.env` cho người khác. Backend jar được đóng gói, cấu hình và khóa thật không được đóng gói.
+- Khi app server sở hữu backend, thoát app sẽ dừng backend đó. App từ chối khởi động khi cổng đã có tiến trình khác sử dụng. Nhật ký được lưu trong `backend.log` ở thư mục dữ liệu `ChisikiRoom-Server` của người dùng Windows.
+- Menu Máy chủ vẫn cho chuyển quan sát LAN/AWS; việc chuyển màn hình quan sát không di chuyển dữ liệu hoặc dừng backend local đang do app quản lý.
+
 Trong cửa sổ giám sát, chọn menu **Máy chủ → Quan sát Local / LAN / AWS**. Mục **Cấu hình LAN / AWS** cho nhập địa chỉ backend và khóa quản trị một lần. AWS yêu cầu HTTPS. Khóa được mã hóa bằng Electron safeStorage của hệ điều hành và lưu riêng theo cấu hình; không lưu khóa dạng văn bản rõ. Nếu hệ điều hành không có kho mã hóa an toàn, ứng dụng từ chối lưu. Có mục xóa cấu hình đã lưu. Mỗi lần mở ứng dụng mặc định quan sát Local; chọn lại LAN/AWS sẽ tự dùng khóa đã lưu.
 
 Chạy `npm run backend` để tự mở cửa sổ **ChisikiRoom Server** bằng Electron. Cửa sổ chờ backend sẵn sàng rồi tự kết nối bảng giám sát; không cần mở trình duyệt hay nhập khóa. Nếu `.env` chưa có khóa quản trị, lệnh chạy tạo khóa tạm trong bộ nhớ cho backend và cửa sổ server. Khóa này không được ghi vào file hay URL.

@@ -1,0 +1,22 @@
+appId: com.chisikiroom.server
+productName: ChisikiRoom Server
+asar: true
+extraMetadata:
+  main: electron/server-main.cjs
+directories:
+  output: ../release/server
+files:
+  - electron/server-main.cjs
+  - electron/server-monitor*
+  - electron/server-connection.cjs
+  - package.json
+extraResources:
+  - from: ../backend/target/backend-0.9.0.jar
+    to: backend/backend-0.9.0.jar
+win:
+  target:
+    - target: portable
+      arch: [x64]
+  signAndEditExecutable: false
+compression: normal
+artifactName: ChisikiRoom-Server-${version}-Windows-${arch}.${ext}

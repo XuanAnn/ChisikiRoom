@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "desktop": "electron .",
+    "server": "electron electron/server-main.cjs",
+    "package:server": "electron-builder --config electron-builder.server.yml --win portable --x64",
     "build": "tsc --noEmit && vite build",
     "test:e2e": "playwright test",
     "test:unit": "node --test tests/*.test.cjs",
