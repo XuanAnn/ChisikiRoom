@@ -1,5 +1,7 @@
 # Trợ lý học tập và giải thích đáp án
 
+AI nhận ngữ cảnh sản phẩm từ `ChisikiRoomContext`: chức năng, cách sử dụng, giới hạn camera/Battle, kiến trúc, nguyên lý truyền dữ liệu và giám sát server. Ngữ cảnh được gửi ở trường `instructions` cho mọi yêu cầu, bao gồm chat, giải thích và đánh giá trận. Đây là thông tin sản phẩm được viết theo mã nguồn, không phải dữ liệu cá nhân hoặc trạng thái tài khoản trực tiếp. Khi thay đổi chức năng, cần cập nhật phần này. Hệ thống không tự đọc hoặc gửi chat riêng, tài liệu, IP hay toàn bộ database cho AI.
+
 Thêm vào `.env` tại thư mục gốc (không commit khóa thật):
 
 ```env
