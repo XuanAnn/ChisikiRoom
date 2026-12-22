@@ -43,6 +43,10 @@ Không đặt khóa trong cấu hình desktop hoặc mã JavaScript. Chưa cấu
 
 # Client đang kết nối
 
+## Địa chỉ IP server
+
+Giao diện người dùng sau đăng nhập và đầu trang quản trị hiển thị địa chỉ kết nối cùng các IP IPv4 nội bộ đang hoạt động trên máy chạy backend. Máy nhiều card mạng có thể có nhiều IP. Để hiển thị IP public của EC2 sau NAT, đặt `CHISIKI_PUBLIC_IP` bằng public/Elastic IP thực tế trong `.env` trên EC2, rồi restart dịch vụ. Khi EC2 đổi IP public, cần cập nhật biến này. Không suy ra IP public từ địa chỉ proxy hoặc header client tự gửi.
+
 ## Ứng dụng server độc lập
 
 - Chạy từ mã nguồn: build backend bằng Maven rồi chạy `npm run server`. Electron tự khởi động Java backend và hiển thị giám sát.

@@ -193,6 +193,7 @@ function disconnect() {
     element(id).replaceChildren(),
   );
   element('status').textContent = 'Đã ngắt kết nối';
+  element('serverAddress').textContent = `Địa chỉ kết nối: ${window.location.hostname}`;
 }
 async function refresh(current) {
   try {
@@ -201,6 +202,21 @@ async function refresh(current) {
       return;
     }
     snapshot = data;
+    element('serverAddress').textContent = `Kết nối: ${window.location.hostname}`;
+    try {
+      const info = await api('/api/admin/server-info');
+      if (current !== generation) {
+        return;
+      }
+      const parts = [`Kết nối: ${window.location.hostname}`];
+      if (info.publicIp) {
+        parts.push(`IP public: ${info.publicIp}`);
+      }
+      if (info.localIps.length) {
+        parts.push(`IP nội bộ server: ${info.localIps.join(', ')}`);
+      }
+      element('serverAddress').textContent = parts.join(' · ');
+    } catch {}
     render();
     element('status').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN')}`;
   } catch (error) {

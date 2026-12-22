@@ -67,6 +67,14 @@ class AdminTest {
                 .getContentAsString()
         );
         String token = account.path("token").asText();
+        mvc.perform(get("/api/server-info")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/server-info").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.localIps").isArray());
+        mvc.perform(get("/api/admin/server-info")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/server-info").header("X-Admin-Key", KEY))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.localIps").isArray());
         String userId = account.path("user").path("id").asText();
         mvc.perform(
             get("/api/admin/snapshot").header("Authorization", "Bearer " + token)

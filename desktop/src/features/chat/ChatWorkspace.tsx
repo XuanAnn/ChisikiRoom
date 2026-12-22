@@ -36,6 +36,7 @@ import { MessageSearchPanel } from './MessageSearchPanel';
 import { useWorkspaceActivity, type WorkspaceTab } from './useWorkspaceActivity';
 import './workspace-design.css';
 import { AiAssistant } from '../ai/AiAssistant';
+import { ServerAddress } from '../auth/ServerAddress';
 export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [modal, modalHolder] = Modal.useModal();
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -609,6 +610,7 @@ export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => 
             <div>
               <strong title={heading}>{heading}</strong>
               <small>{subtitle}</small>
+              <ServerAddress />
             </div>
           </div>
           <Space size={8}>
