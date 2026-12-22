@@ -3,7 +3,12 @@ import { Alert, Button, Input, Space } from 'antd';
 import { errorMessage, request } from '../../lib/api';
 
 type Turn = { role: 'user' | 'assistant'; content: string };
-type Explanation = { kind: 'practice' | 'battle'; id: string; index?: number; roundId?: string };
+type Explanation = {
+  kind: 'practice' | 'battle' | 'battle-review';
+  id: string;
+  index?: number;
+  roundId?: string;
+};
 
 export function AiAssistant({ explanation }: { explanation?: Explanation }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,17 +31,22 @@ export function AiAssistant({ explanation }: { explanation?: Explanation }) {
     const userMessage: Turn = { role: 'user', content: question };
     const next = [...messages, userMessage].slice(-12);
     try {
-      const result = await request<{ text: string }>(
-        explain ? 'aiExplain' : 'aiChat',
-        explain
-          ? {
-              kind: explanation?.kind,
-              resourceId: explanation?.id,
-              index: explanation?.index ?? 0,
-              roundId: explanation?.roundId,
-            }
-          : { messages: next },
-      );
+      let action = 'aiChat';
+      let payload: object = { messages: next };
+      if (explain && explanation) {
+        action = 'aiExplain';
+        payload = {
+          kind: explanation.kind,
+          resourceId: explanation.id,
+          index: explanation.index ?? 0,
+          roundId: explanation.roundId,
+        };
+        if (explanation.kind === 'battle-review') {
+          action = 'aiBattleReview';
+          payload = { resourceId: explanation.id };
+        }
+      }
+      const result = await request<{ text: string }>(action, payload);
       if (explain) {
         setMessages([{ role: 'assistant', content: result.text }]);
       } else {
@@ -51,6 +61,17 @@ export function AiAssistant({ explanation }: { explanation?: Explanation }) {
     }
   }
 
+  let buttonLabel = 'Trợ lý AI';
+  let dialogTitle = 'Trợ lý học tập';
+  if (explanation) {
+    buttonLabel = 'AI giải thích';
+    dialogTitle = 'Giải thích đáp án';
+  }
+  if (explanation?.kind === 'battle-review') {
+    buttonLabel = 'AI đánh giá trận đấu';
+    dialogTitle = 'Đánh giá đáp án sau Battle';
+  }
+
   return (
     <>
       <Button
@@ -63,14 +84,14 @@ export function AiAssistant({ explanation }: { explanation?: Explanation }) {
           }
         }}
       >
-        {explanation ? 'AI giải thích' : 'Trợ lý AI'}
+        {buttonLabel}
       </Button>
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
         style={{ width: 'min(680px, 90vw)', maxHeight: '85vh', padding: 24, borderRadius: 12 }}
       >
-        <h2 id={titleId}>{explanation ? 'Giải thích đáp án' : 'Trợ lý học tập'}</h2>
+        <h2 id={titleId}>{dialogTitle}</h2>
         <p>
           Nội dung bạn gửi được xử lý bởi Groq. AI có thể trả lời chưa chính xác; hãy đối chiếu với
           bài học.

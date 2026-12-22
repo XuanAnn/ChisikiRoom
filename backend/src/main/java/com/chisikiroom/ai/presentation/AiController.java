@@ -54,4 +54,11 @@ public class AiController {
             input.roundId()
         );
     }
+
+    public record BattleReview(@NotNull UUID resourceId) {}
+
+    @PostMapping("/battle-review")
+    public AiService.Answer review(Authentication auth, @Valid @RequestBody BattleReview input) {
+        return ai.reviewBattle(CurrentUser.id(auth), input.resourceId());
+    }
 }

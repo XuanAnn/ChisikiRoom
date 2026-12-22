@@ -106,7 +106,9 @@ ipcMain.handle('api', async (event, action, body) => {
         ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
       },
       body: method !== 'GET' && body ? JSON.stringify(payload) : undefined,
-      signal: AbortSignal.timeout(action === 'aiChat' || action === 'aiExplain' ? 55000 : 15000),
+      signal: AbortSignal.timeout(
+        ['aiChat', 'aiExplain', 'aiBattleReview'].includes(action) ? 55000 : 15000,
+      ),
       redirect: 'error',
     });
     const text = await response.text();

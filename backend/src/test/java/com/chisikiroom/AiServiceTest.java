@@ -14,6 +14,32 @@ import org.springframework.web.server.ResponseStatusException;
 class AiServiceTest {
 
     @Test
+    void battleReviewUsesStoredPersonalAnswersAndDistinguishesUnanswered() {
+        var battles = mock(BattleService.class);
+        var id = UUID.randomUUID();
+        var user = UUID.randomUUID();
+        when(battles.reviewAnswers(id, user)).thenReturn(
+            List.of(
+                new BattleService.AnswerReview(1, "Question", List.of("A", "B"), 0, 1, false),
+                new BattleService.AnswerReview(2, "Other", List.of("A", "B"), 0, null, false)
+            )
+        );
+        var service = spy(
+            new AiService(mock(PracticeService.class), battles, new ObjectMapper(), "", "test")
+        );
+        doReturn(new AiService.Answer("Review")).when(service).generate(anyList());
+        assertEquals("Review", service.reviewBattle(user, id).text());
+        verify(service).generate(
+            argThat(
+                turns ->
+                    turns.getFirst().content().contains("người học chọn: 1") &&
+                    turns.getFirst().content().contains("chưa ghi nhận đáp án: 1")
+            )
+        );
+        verify(battles).reviewAnswers(id, user);
+    }
+
+    @Test
     void unfinishedPracticeCannotBeExplained() {
         var practice = mock(PracticeService.class);
         var user = UUID.randomUUID();

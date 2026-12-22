@@ -42,6 +42,49 @@ public class BattleService {
         this.clock = clock;
     }
 
+    public record AnswerReview(
+        int number,
+        String text,
+        List<String> options,
+        int correctIndex,
+        Integer selectedIndex,
+        boolean correct
+    ) {}
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public List<AnswerReview> reviewAnswers(UUID id, UUID user) {
+        var entity = battle(id, false);
+        if (repository.findPlayer(id, user).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (entity.roomId != null) {
+            chatService.requireMember(entity.roomId, user);
+        }
+        if (!"FINISHED".equals(entity.status)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Chỉ đánh giá sau khi trận đấu kết thúc."
+            );
+        }
+        List<AnswerReview> result = new ArrayList<>();
+        for (int number = 1; number <= entity.roundNo; number++) {
+            var storedRound = repository.findRound(id, number).orElseThrow();
+            var item = question(storedRound.questionSnapshot);
+            var answer = repository.findAnswer(storedRound.id, user);
+            result.add(
+                new AnswerReview(
+                    number,
+                    item.text(),
+                    item.options(),
+                    item.correctIndex(),
+                    answer.map(value -> value.optionIndex).orElse(null),
+                    answer.map(value -> value.isCorrect).orElse(false)
+                )
+            );
+        }
+        return result;
+    }
+
     public record Player(
         UUID id,
         String displayName,

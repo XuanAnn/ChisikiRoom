@@ -236,6 +236,9 @@ export function BattleWindow({ id }: { id: string }) {
             <section className="results">
               <span className="eyebrow">KẾT QUẢ TRẬN ĐẤU</span>
               <h1>Kiến thức đã lên tiếng.</h1>
+              {battle?.status === 'FINISHED' && (
+                <AiAssistant explanation={{ kind: 'battle-review', id }} />
+              )}
               {ranked && (
                 <Alert
                   type="info"

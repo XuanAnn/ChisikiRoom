@@ -103,6 +103,46 @@ public class AiService {
         );
     }
 
+    public Answer reviewBattle(UUID user, UUID battleId) {
+        var answers = battles.reviewAnswers(battleId, user);
+        long correct = answers.stream().filter(BattleService.AnswerReview::correct).count();
+        long unanswered = answers
+            .stream()
+            .filter(answer -> answer.selectedIndex() == null)
+            .count();
+        StringBuilder context = new StringBuilder(
+            "Đánh giá bài làm Battle của người học sau khi trận kết thúc. Chỉ dựa vào dữ liệu dưới đây. "
+        );
+        context.append(
+            "Nêu tổng quan, giải thích những câu sai, chỉ ra kiến thức cần ôn và đề xuất bài tập ngắn. Không suy diễn năng lực từ câu không trả lời: vòng có thể đã đóng khi đối thủ trả lời trước. Không thay đổi điểm hoặc đáp án hệ thống. Chỉ số đáp án bắt đầu từ 0.\n"
+        );
+        context
+            .append("Số câu đã diễn ra: ")
+            .append(answers.size())
+            .append("; đúng: ")
+            .append(correct)
+            .append("; chưa ghi nhận đáp án: ")
+            .append(unanswered)
+            .append(".\n");
+        for (var answer : answers) {
+            context
+                .append("Câu ")
+                .append(answer.number())
+                .append(": ")
+                .append(answer.text())
+                .append("\nLựa chọn: ")
+                .append(answer.options())
+                .append("\nĐáp án đúng: ")
+                .append(answer.correctIndex())
+                .append("; người học chọn: ")
+                .append(answer.selectedIndex() == null ? "chưa ghi nhận" : answer.selectedIndex())
+                .append("; kết quả lưu: ")
+                .append(answer.correct())
+                .append("\n");
+        }
+        return generate(List.of(new Turn("user", context.toString())));
+    }
+
     public Answer generate(List<Turn> turns) {
         if (key.isBlank()) {
             throw new ResponseStatusException(
