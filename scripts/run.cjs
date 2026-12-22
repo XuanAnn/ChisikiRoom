@@ -65,7 +65,7 @@ function startBackend() {
     cwd: root,
     env: environment,
     stdio: 'inherit',
-    windowsHide: true,
+    windowsHide: false,
   });
   monitor.on('error', () =>
     console.error('Khong mo duoc cua so server. Backend van tiep tuc chay.'),

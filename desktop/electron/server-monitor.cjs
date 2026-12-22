@@ -46,6 +46,10 @@ app.whenReady().then(async () => {
       session: monitorSession,
     },
   });
+  window.once('ready-to-show', () => {
+    window.show();
+    window.focus();
+  });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   async function connect(profile, label) {
