@@ -43,6 +43,10 @@ Không đặt khóa trong cấu hình desktop hoặc mã JavaScript. Chưa cấu
 
 # Client đang kết nối
 
+Chạy `npm run backend` để tự mở cửa sổ **ChisikiRoom Server** bằng Electron. Cửa sổ chờ backend sẵn sàng rồi tự kết nối bảng giám sát; không cần mở trình duyệt hay nhập khóa. Nếu `.env` chưa có khóa quản trị, lệnh chạy tạo khóa tạm trong bộ nhớ cho backend và cửa sổ server. Khóa này không được ghi vào file hay URL.
+
+Đặt `CHISIKI_SERVER_UI=0` để chạy backend không có cửa sổ, chẳng hạn trên máy chủ headless. Đóng cửa sổ giám sát không dừng backend; dừng backend bằng Ctrl+C trong terminal. Tính năng tự mở áp dụng cho `npm run backend`, không áp dụng khi chạy Java trực tiếp từ IDE.
+
 Mở `/admin.html` trên backend và nhập `CHISIKI_ADMIN_KEY`. Khóa phải dài ít nhất 32 ký tự, cấu hình trong `.env`, rồi khởi động lại backend bằng `npm run backend`. Không chia sẻ khóa cho client hoặc đưa vào Git.
 
 Bảng client hiển thị tài khoản, IP không có port, màn hình hiện tại, phòng đang xem và thời gian cập nhật. Desktop bản mới gửi heartbeat mỗi 15 giây; server loại client khỏi danh sách khi quá 75 giây không cập nhật. Trang quản trị tự làm mới mỗi 3 giây.

@@ -236,3 +236,8 @@ element('eventSearch').oninput = () => {
     renderEvents();
   }
 };
+if (new URLSearchParams(window.location.search).get('serverApp') === '1') {
+  adminKey = 'server-app';
+  element('login').hidden = true;
+  void refresh(generation);
+}

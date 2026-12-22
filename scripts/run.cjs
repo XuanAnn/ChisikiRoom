@@ -2,6 +2,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const net = require('node:net');
+const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 process.chdir(root);
@@ -46,6 +47,30 @@ function run(command, args, cwd = root) {
   );
   child.on('error', (err) => fail(`Khong chay duoc ${command}: ${err.message}`));
   child.on('exit', (code) => process.exit(code ?? 1));
+  return child;
+}
+
+function startBackend() {
+  if (!process.env.CHISIKI_ADMIN_KEY) {
+    process.env.CHISIKI_ADMIN_KEY = crypto.randomBytes(32).toString('hex');
+  }
+  run('mvn', ['-f', 'backend/pom.xml', 'spring-boot:run']);
+  if (process.env.CHISIKI_SERVER_UI === '0') {
+    return;
+  }
+  const electronPath = require(path.join(root, 'desktop/node_modules/electron'));
+  const environment = { ...process.env };
+  delete environment.ELECTRON_RUN_AS_NODE;
+  const monitor = spawn(electronPath, [path.join(root, 'desktop/electron/server-monitor.cjs')], {
+    cwd: root,
+    env: environment,
+    stdio: 'inherit',
+    windowsHide: true,
+  });
+  monitor.on('error', () =>
+    console.error('Khong mo duoc cua so server. Backend van tiep tuc chay.'),
+  );
+  process.on('exit', () => monitor.kill());
 }
 
 if (action === 'db' || action === 'backend') {
@@ -72,7 +97,7 @@ if (action === 'db' || action === 'backend') {
         `${process.env.JAVA_TOOL_OPTIONS || ''} -Djdk.net.unixdomain.tmpdir="${socketDir.replaceAll('\\', '/')}"`.trim();
     }
     checkBackendPort()
-      .then(() => run('mvn', ['-f', 'backend/pom.xml', 'spring-boot:run']))
+      .then(startBackend)
       .catch((error) => fail(error.message));
   }
 } else if (action === 'desktop') {
