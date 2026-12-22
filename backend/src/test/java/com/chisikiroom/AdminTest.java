@@ -99,6 +99,36 @@ class AdminTest {
                     )
                 )
         ).andExpect(status().isOk());
+        UUID clientId = UUID.randomUUID();
+        mvc.perform(
+            post("/api/client-activity")
+                .with(request -> {
+                    request.setRemoteAddr("192.168.1.25");
+                    request.setRemotePort(54321);
+                    return request;
+                })
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsBytes(
+                        Map.of(
+                            "clientId",
+                            clientId,
+                            "roomId",
+                            room.path("id").asText(),
+                            "view",
+                            "chat"
+                        )
+                    )
+                )
+        ).andExpect(status().isOk());
+        mvc.perform(
+            post("/api/client-activity")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    json.writeValueAsBytes(Map.of("clientId", UUID.randomUUID(), "view", "home"))
+                )
+        ).andExpect(status().isUnauthorized());
         String response = mvc
             .perform(get("/api/admin/snapshot").header("X-Admin-Key", KEY))
             .andExpect(status().isOk())
@@ -107,6 +137,11 @@ class AdminTest {
             .getResponse()
             .getContentAsString();
         JsonNode snapshot = json.readTree(response);
+        JsonNode client = snapshot.path("clients").get(0);
+        assertEquals(clientId.toString(), client.path("clientId").asText());
+        assertEquals("192.168.1.25", client.path("ip").asText());
+        assertEquals(room.path("id").asText(), client.path("roomId").asText());
+        assertEquals(userId, client.path("userId").asText());
         assertEquals("192.168.1.25", snapshot.path("addresses").path(userId).path("ip").asText());
         JsonNode transfer = snapshot.path("transfers").get(0);
         assertEquals("Hello monitor", transfer.path("summary").asText());
@@ -138,7 +173,7 @@ class AdminTest {
             monitor.record(null, "Server", List.of(), "TEST", "Event");
         }
         assertEquals(500, monitor.transfers().size());
-        AdminService disabled = new AdminService(null, monitor, "");
+        AdminService disabled = new AdminService(null, monitor, new ClientMonitor(), "");
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
             disabled.authorize("")
         );

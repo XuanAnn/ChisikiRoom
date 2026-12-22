@@ -16,15 +16,18 @@ public class AdminService {
     private final AdminRepository repository;
     private final TrafficMonitor monitor;
     private final String key;
+    private final ClientMonitor clients;
 
     public AdminService(
         AdminRepository repository,
         TrafficMonitor monitor,
+        ClientMonitor clients,
         @Value("${CHISIKI_ADMIN_KEY:}") String key
     ) {
         this.repository = repository;
         this.monitor = monitor;
         this.key = key;
+        this.clients = clients;
     }
 
     public void authorize(String supplied) {
@@ -54,7 +57,8 @@ public class AdminService {
         List<Activity> battles,
         List<Participant> callParticipants,
         List<Participant> battleParticipants,
-        List<TrafficMonitor.Transfer> transfers
+        List<TrafficMonitor.Transfer> transfers,
+        List<ClientMonitor.Client> clients
     ) {}
 
     @Transactional(readOnly = true)
@@ -66,7 +70,8 @@ public class AdminService {
             repository.battles(),
             repository.callParticipants(),
             repository.battleParticipants(),
-            monitor.transfers()
+            monitor.transfers(),
+            clients.active()
         );
     }
 

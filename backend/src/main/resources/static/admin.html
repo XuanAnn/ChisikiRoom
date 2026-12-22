@@ -35,10 +35,43 @@
         này.
       </p>
       <nav>
-        <a href="#users">Người dùng</a><a href="#calls">Cuộc gọi</a><a href="#battles">Thi đấu</a
-        ><a href="#traffic">Truyền dữ liệu</a>
+        <a href="#clients">Client</a><a href="#users">Người dùng</a><a href="#calls">Cuộc gọi</a
+        ><a href="#battles">Thi đấu</a><a href="#traffic">Truyền dữ liệu</a>
       </nav>
       <div id="stats"></div>
+      <section id="clients">
+        <h2 id="clients-title">Client đang kết nối</h2>
+        <p class="muted">
+          Cập nhật mỗi 3 giây. Client gửi trạng thái mỗi 15 giây; mất cập nhật quá 75 giây sẽ được
+          loại khỏi danh sách. IP là địa chỉ server quan sát, không kèm port. Nhiều client sau NAT
+          có thể cùng IP.
+        </p>
+        <label for="clientSearch">Tìm tài khoản, IP hoặc phòng</label>
+        <input id="clientSearch" type="search" />
+        <div
+          class="scroll client-scroll"
+          tabindex="0"
+          role="region"
+          aria-labelledby="clients-title"
+        >
+          <table>
+            <caption>
+              Trạng thái từng cửa sổ desktop đã báo về server
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Client / tài khoản</th>
+                <th scope="col">IP</th>
+                <th scope="col">Màn hình</th>
+                <th scope="col">Phòng đang xem</th>
+                <th scope="col">Hoạt động</th>
+                <th scope="col">Cập nhật gần nhất</th>
+              </tr>
+            </thead>
+            <tbody id="clientRows"></tbody>
+          </table>
+        </div>
+      </section>
       <section id="users">
         <h2>Người dùng</h2>
         <input id="search" placeholder="Tìm tên, email hoặc IP" aria-label="Tìm người dùng" />

@@ -86,6 +86,40 @@ function renderUsers() {
     target.append(row(['Không có người dùng phù hợp.']));
   }
 }
+function renderClients() {
+  const target = element('clientRows');
+  target.replaceChildren();
+  const query = element('clientSearch').value.trim().toLowerCase();
+  const views = { home: 'Tổng quan', chat: 'Trò chuyện', quiz: 'Bộ câu hỏi', ranking: 'Xếp hạng' };
+  (snapshot.clients || []).forEach((client) => {
+    const activity = [];
+    snapshot.callParticipants
+      .filter((person) => person.userId === client.userId)
+      .forEach(() => activity.push('Đang gọi'));
+    snapshot.battleParticipants
+      .filter((person) => person.userId === client.userId && person.status === 'ACTIVE')
+      .forEach((person) => {
+        const battle = snapshot.battles.find((item) => item.id === person.activityId);
+        activity.push(`Battle: ${battle?.title || person.activityId}`);
+      });
+    const values = [
+      `${name(client.userId)}\nClient ${client.clientId}`,
+      client.ip,
+      views[client.view] || client.view,
+      client.roomName || 'Chưa mở phòng',
+      [...new Set(activity)].join('\n') || 'Không có cuộc gọi / Battle',
+      date(client.lastSeen),
+    ];
+    if (values.join(' ').toLowerCase().includes(query)) {
+      target.append(row(values));
+    }
+  });
+  if (!target.children.length) {
+    const empty = row(['Chưa có client phù hợp. Hãy mở desktop bản mới và đăng nhập.']);
+    empty.firstChild.colSpan = 6;
+    target.append(empty);
+  }
+}
 function activities(targetId, activities, participants) {
   const target = element(targetId);
   target.replaceChildren();
@@ -138,12 +172,14 @@ function render() {
   element('stats').replaceChildren(
     ...[
       ['Người dùng', snapshot.users.length],
+      ['Client đang kết nối', (snapshot.clients || []).length],
       ['Cuộc gọi', snapshot.calls.length],
       ['Thi đấu', snapshot.battles.length],
       ['Sự kiện đã ghi', snapshot.transfers.length],
     ].map(([title, count]) => node('div', `${title}: ${count}`, 'stat')),
   );
   renderUsers();
+  renderClients();
   activities('callCards', snapshot.calls, snapshot.callParticipants);
   activities('battleCards', snapshot.battles, snapshot.battleParticipants);
   renderEvents();
@@ -153,7 +189,7 @@ function disconnect() {
   adminKey = '';
   snapshot = null;
   clearTimeout(timer);
-  ['stats', 'userRows', 'callCards', 'battleCards', 'eventRows'].forEach((id) =>
+  ['stats', 'clientRows', 'userRows', 'callCards', 'battleCards', 'eventRows'].forEach((id) =>
     element(id).replaceChildren(),
   );
   element('status').textContent = 'Đã ngắt kết nối';
@@ -185,6 +221,11 @@ element('login').onsubmit = (event) => {
   refresh(generation);
 };
 element('logout').onclick = disconnect;
+element('clientSearch').oninput = () => {
+  if (snapshot) {
+    renderClients();
+  }
+};
 element('search').oninput = () => {
   if (snapshot) {
     renderUsers();

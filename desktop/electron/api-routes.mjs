@@ -3,6 +3,7 @@ const uuid = (value) =>
 export function route(action, body) {
   const id = body?.id;
   const fixed = {
+    clientActivity: ['POST', '/api/client-activity'],
     aiChat: ['POST', '/api/ai/chat'],
     aiBattleReview: ['POST', '/api/ai/battle-review'],
     aiExplain: ['POST', '/api/ai/explain'],

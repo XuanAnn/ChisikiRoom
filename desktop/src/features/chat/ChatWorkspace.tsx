@@ -53,6 +53,21 @@ export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => 
   const [online, setOnline] = useState('offline');
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<WorkspaceTab>('chat');
+  const clientId = useRef(crypto.randomUUID());
+  useEffect(() => {
+    const report = () => {
+      const currentRoomId =
+        tab === 'chat' && rooms.some((room) => room.id === roomId && room.joined) ? roomId : null;
+      void request('clientActivity', {
+        clientId: clientId.current,
+        roomId: currentRoomId,
+        view: tab,
+      }).catch(() => {});
+    };
+    report();
+    const timer = window.setInterval(report, 15000);
+    return () => window.clearInterval(timer);
+  }, [tab, roomId, rooms]);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
   const [privateRoom, setPrivateRoom] = useState(false);

@@ -86,6 +86,26 @@ h2 {
   overflow: auto;
   max-height: 520px;
 }
+.client-scroll {
+  max-inline-size: 100%;
+}
+.client-scroll table {
+  min-inline-size: 1000px;
+}
+.client-scroll caption {
+  text-align: left;
+  padding-block: 12px;
+}
+.client-scroll th {
+  z-index: 1;
+}
+.client-scroll td {
+  white-space: pre-wrap;
+}
+.client-scroll:focus-visible {
+  outline: 2px solid #bcc3ff;
+  outline-offset: 3px;
+}
 table {
   width: 100%;
   border-collapse: collapse;

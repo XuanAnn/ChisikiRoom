@@ -26,6 +26,13 @@ public class AdminRepository {
             .toList();
     }
 
+    public String roomName(UUID id) {
+        return store
+            .find(com.chisikiroom.chat.infrastructure.persistence.entity.ChatRoomEntity.class, id)
+            .map(room -> room.name)
+            .orElse("Phòng không còn tồn tại");
+    }
+
     public List<Activity> calls() {
         return store
             .limited(

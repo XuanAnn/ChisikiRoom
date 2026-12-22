@@ -40,3 +40,11 @@ Nginx cần chuyển `/admin.html`, `/admin.js`, `/admin.css` và `/api/admin/` 
 Mặc định bỏ qua `X-Forwarded-For`. Nếu Nginx cùng máy kết nối backend qua loopback, đặt `CHISIKI_ADMIN_TRUSTED_PROXIES=127.0.0.1,0:0:0:0:0:0:0:1,::1`. Nginx phải dùng `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Chỉ tin địa chỉ proxy mình quản lý; firewall backend giới hạn truy cập phù hợp. Bộ giải địa chỉ lấy hop cuối do Nginx thêm, không lấy IP đầu client có thể tự khai. Không bật tin proxy cho toàn bộ subnet người dùng.
 
 Không đặt khóa trong cấu hình desktop hoặc mã JavaScript. Chưa cấu hình khóa đủ dài thì mọi API quản trị trả 403. Trang và API không tự tạo user quản trị trong database.
+
+# Client đang kết nối
+
+Mở `/admin.html` trên backend và nhập `CHISIKI_ADMIN_KEY`. Khóa phải dài ít nhất 32 ký tự, cấu hình trong `.env`, rồi khởi động lại backend bằng `npm run backend`. Không chia sẻ khóa cho client hoặc đưa vào Git.
+
+Bảng client hiển thị tài khoản, IP không có port, màn hình hiện tại, phòng đang xem và thời gian cập nhật. Desktop bản mới gửi heartbeat mỗi 15 giây; server loại client khỏi danh sách khi quá 75 giây không cập nhật. Trang quản trị tự làm mới mỗi 3 giây.
+
+Mỗi cửa sổ desktop có mã client riêng để phân biệt khi nhiều client cùng IP. Phòng đang xem khác danh sách nhóm đã tham gia. Hoạt động cuộc gọi/Battle được ghép theo tài khoản, có thể đang chạy trong cửa sổ khác của cùng người dùng. Bản desktop cũ chưa gửi heartbeat sẽ không xuất hiện. Server xác định IP và kiểm tra quyền truy cập phòng trước khi ghi nhận trạng thái.
