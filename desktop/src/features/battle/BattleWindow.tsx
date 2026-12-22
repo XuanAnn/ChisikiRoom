@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AiAssistant } from '../ai/AiAssistant';
 import { Alert, Button, Progress, Space, Tag } from 'antd';
 import {
   AudioMutedOutlined,
@@ -268,6 +269,12 @@ export function BattleWindow({ id }: { id: string }) {
                 strokeColor={remaining < 5 ? '#ef8383' : '#5865f2'}
               />
               <h1>{round.text}</h1>
+              {round.status !== 'OPEN' && (
+                <AiAssistant
+                  key={round.id}
+                  explanation={{ kind: 'battle', id, roundId: round.id }}
+                />
+              )}
               <div className="answer-grid">
                 {round.options.map((option, i) => (
                   <Button

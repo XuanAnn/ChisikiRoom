@@ -35,6 +35,7 @@ import { MessageTimeline } from './MessageTimeline';
 import { MessageSearchPanel } from './MessageSearchPanel';
 import { useWorkspaceActivity, type WorkspaceTab } from './useWorkspaceActivity';
 import './workspace-design.css';
+import { AiAssistant } from '../ai/AiAssistant';
 export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [modal, modalHolder] = Modal.useModal();
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -596,6 +597,7 @@ export function ChatWorkspace({ user, onLogout }: { user: User; onLogout: () => 
             </div>
           </div>
           <Space size={8}>
+            <AiAssistant />
             {tab === 'chat' && active?.joined && (
               <>
                 <CallPanel key={roomId} room={active} />

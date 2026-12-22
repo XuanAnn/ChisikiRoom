@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Progress, Radio, Space, Tag } from 'antd';
 import { request, errorMessage, type PracticeAttempt } from '../../lib/api';
 import './practice.css';
+import { AiAssistant } from '../ai/AiAssistant';
 
 export function PracticeWindow({ id }: { id: string }) {
   const [attempt, setAttempt] = useState<PracticeAttempt | null>(null);
@@ -173,6 +174,12 @@ export function PracticeWindow({ id }: { id: string }) {
             />
           )}
           <Space wrap className="practice-actions">
+            {completed && (
+              <AiAssistant
+                key={`${id}-${selected}`}
+                explanation={{ kind: 'practice', id, index: selected }}
+              />
+            )}
             <Button disabled={selected === 0} onClick={() => setSelected(selected - 1)}>
               Câu trước
             </Button>
