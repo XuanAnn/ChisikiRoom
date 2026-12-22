@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'"
+    />
+    <title>Cấu hình server giám sát</title>
+  </head>
+  <body style="font: 16px system-ui; padding: 24px; background: #202127; color: #eee">
+    <h1 style="font-size: 24px">Server cần quan sát</h1>
+    <p>
+      Nhập khóa lần đầu. Khóa được mã hóa trên máy này; chọn lại server trong menu Máy chủ để tự kết
+      nối.
+    </p>
+    <form id="settings">
+      <p>
+        <label for="kind">Loại server</label><br /><select id="kind">
+          <option>LAN</option>
+          <option>AWS</option>
+        </select>
+      </p>
+      <p>
+        <label for="url">Địa chỉ backend</label><br /><input
+          id="url"
+          type="url"
+          required
+          style="width: 100%"
+          placeholder="https://api.tenmien.com"
+        />
+      </p>
+      <p>
+        <label for="key">Khóa quản trị của server này</label><br /><input
+          id="key"
+          type="password"
+          required
+          minlength="32"
+          maxlength="256"
+          autocomplete="off"
+          style="width: 100%"
+        />
+      </p>
+      <p id="error" role="alert"></p>
+      <button>Lưu và kết nối</button>
+    </form>
+    <script src="server-monitor-settings.js"></script>
+  </body>
+</html>

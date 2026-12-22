@@ -43,6 +43,8 @@ Không đặt khóa trong cấu hình desktop hoặc mã JavaScript. Chưa cấu
 
 # Client đang kết nối
 
+Trong cửa sổ giám sát, chọn menu **Máy chủ → Quan sát Local / LAN / AWS**. Mục **Cấu hình LAN / AWS** cho nhập địa chỉ backend và khóa quản trị một lần. AWS yêu cầu HTTPS. Khóa được mã hóa bằng Electron safeStorage của hệ điều hành và lưu riêng theo cấu hình; không lưu khóa dạng văn bản rõ. Nếu hệ điều hành không có kho mã hóa an toàn, ứng dụng từ chối lưu. Có mục xóa cấu hình đã lưu. Mỗi lần mở ứng dụng mặc định quan sát Local; chọn lại LAN/AWS sẽ tự dùng khóa đã lưu.
+
 Chạy `npm run backend` để tự mở cửa sổ **ChisikiRoom Server** bằng Electron. Cửa sổ chờ backend sẵn sàng rồi tự kết nối bảng giám sát; không cần mở trình duyệt hay nhập khóa. Nếu `.env` chưa có khóa quản trị, lệnh chạy tạo khóa tạm trong bộ nhớ cho backend và cửa sổ server. Khóa này không được ghi vào file hay URL.
 
 Đặt `CHISIKI_SERVER_UI=0` để chạy backend không có cửa sổ, chẳng hạn trên máy chủ headless. Đóng cửa sổ giám sát không dừng backend; dừng backend bằng Ctrl+C trong terminal. Tính năng tự mở áp dụng cho `npm run backend`, không áp dụng khi chạy Java trực tiếp từ IDE.
